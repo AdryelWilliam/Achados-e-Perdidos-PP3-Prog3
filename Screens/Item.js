@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, ScrollView, Pressable, Alert, Platform, } from 'react-native';
+import { StyleSheet, Text, View, Image, ScrollView, Pressable } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import { doc, onSnapshot, updateDoc, deleteDoc, deleteField } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
+import { comLimite, rotuloStatus } from './utilitarios';
 
 //https://reactnative.dev/docs/tutorial
 //banco de dados => https://firebase.google.com/docs/firestore?hl=pt-br
@@ -12,6 +13,8 @@ import { auth, db } from './firebaseConfig';
 
 const Item = ({ route, navigation }) => {
   const [item, setItem] = useState(route.params?.item);
+  const [erro, setErro] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
   const itemId = route.params?.item?.id;
 
   useEffect(() => {
@@ -22,6 +25,8 @@ const Item = ({ route, navigation }) => {
         if (snapshot.exists()) {
           const { criadoEm, ...dados } = snapshot.data();
           setItem({ id: snapshot.id, ...dados });
+        } else {
+          setItem(null);
         }
       },
       (erro) => console.log('Erro ao carregar item:', erro)
@@ -37,61 +42,42 @@ const Item = ({ route, navigation }) => {
     );
   }
 
-  const ehDono = !!item.donoId && item.donoId === auth.currentUser?.uid;
-
   const usuario = auth.currentUser;
-  const ehExemplo = String(item.id).startsWith('exemplo-'); // itens de exemplo não existem no banco
+  const ehDono = !!item.donoId && item.donoId === usuario?.uid;
   const solicitante = item.recuperacaoSolicitadaPor;
   const euSolicitei = solicitante?.id === usuario?.uid;
+  const aceito = solicitante?.status === 'aceito';
+  const status = rotuloStatus(item);
 
-  const solicitarRecuperacao = async () => {
+  const atualizar = async (dados, mensagem) => {
+    setErro("");
     try {
-      await updateDoc(doc(db, 'itens', item.id), {
-        recuperacaoSolicitadaPor: {
-          id: usuario.uid,
-          nome: usuario.displayName || usuario.email,
-        },
-      });
+      await comLimite(updateDoc(doc(db, 'itens', item.id), dados));
     } catch (e) {
-      Alert.alert('Erro', 'Não foi possível solicitar a recuperação.');
+      setErro(mensagem);
     }
   };
 
-  const cancelarSolicitacao = async () => {
+  const solicitar = () =>
+    atualizar(
+      { recuperacaoSolicitadaPor: { id: usuario.uid, nome: usuario.displayName || usuario.email, status: 'pendente' } },
+      'Não foi possível solicitar a recuperação.'
+    );
+  const cancelar = () => atualizar({ recuperacaoSolicitadaPor: deleteField() }, 'Não foi possível cancelar o pedido.');
+  const aceitar = () => atualizar({ 'recuperacaoSolicitadaPor.status': 'aceito' }, 'Não foi possível aceitar o pedido.');
+  const recusar = () => atualizar({ recuperacaoSolicitadaPor: deleteField() }, 'Não foi possível recusar o pedido.');
+  const devolver = () => atualizar({ devolvido: true }, 'Não foi possível marcar como devolvido.');
+
+  const apagar = async () => {
+    setErro("");
     try {
-      await updateDoc(doc(db, 'itens', item.id), {
-        recuperacaoSolicitadaPor: deleteField(),
-      });
+      await comLimite(deleteDoc(doc(db, 'itens', item.id)));
+      navigation.goBack();
     } catch (e) {
-      Alert.alert('Erro', 'Não foi possível cancelar o pedido.');
+      console.log('Erro ao apagar:', e);
+      setErro('Não foi possível apagar o item.');
+      setConfirmando(false);
     }
-  };
-
-  const avisar = (titulo, mensagem) => {
-    if (Platform.OS === 'web') window.alert(mensagem);
-    else Alert.alert(titulo, mensagem);
-  };
-
-  const apagar = () => {
-    const excluir = async () => {
-      try {
-        await deleteDoc(doc(db, 'itens', item.id));
-        navigation.goBack();
-      } catch (e) {
-        console.log('Erro ao apagar:', e);
-        avisar('Erro', 'Não foi possível apagar o item.');
-      }
-    };
-
-    if (Platform.OS === 'web') {
-      if (window.confirm('Tem certeza que deseja apagar este item?')) excluir();
-      return;
-    }
-
-    Alert.alert('Apagar item', 'Tem certeza que deseja apagar este item?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Apagar', style: 'destructive', onPress: excluir },
-    ]);
   };
 
   return (
@@ -105,6 +91,8 @@ const Item = ({ route, navigation }) => {
       )}
 
       <Text style={styles.titulo}>{item.titulo}</Text>
+
+      {status && <Text style={styles.status}>{status}</Text>}
 
       <Text style={styles.rotulo}>Local</Text>
       <Text style={styles.valor}>{item.local || 'Não informado'}</Text>
@@ -125,32 +113,64 @@ const Item = ({ route, navigation }) => {
         </>
       )}
 
-      {!ehDono && !ehExemplo && !solicitante && (
-        <Pressable style={styles.botao} onPress={solicitarRecuperacao}>
+      {erro !== "" && <Text style={styles.erro}>{erro}</Text>}
+
+      {!ehDono && !solicitante && !item.devolvido && (
+        <Pressable style={styles.botao} onPress={solicitar}>
           <Text style={styles.text_botao}>Recuperar item</Text>
         </Pressable>
       )}
 
-      {euSolicitei && (
-        <Pressable style={styles.botao} onPress={cancelarSolicitacao}>
+      {euSolicitei && !aceito && (
+        <Pressable style={styles.botao} onPress={cancelar}>
           <Text style={styles.text_botao}>Cancelar pedido</Text>
+        </Pressable>
+      )}
+
+      {ehDono && solicitante && !aceito && (
+        <>
+          <Pressable style={styles.botao} onPress={aceitar}>
+            <Text style={styles.text_botao}>Aceitar pedido</Text>
+          </Pressable>
+          <Pressable style={[styles.botao, styles.perigo]} onPress={recusar}>
+            <Text style={styles.text_botao}>Recusar pedido</Text>
+          </Pressable>
+        </>
+      )}
+
+      {ehDono && aceito && !item.devolvido && (
+        <Pressable style={styles.botao} onPress={devolver}>
+          <Text style={styles.text_botao}>Marcar como devolvido</Text>
         </Pressable>
       )}
 
       {ehDono && (
         <>
-          <Pressable
-            style={styles.botao}
-            onPress={() => navigation.navigate('EditarItem', { item })}
-          >
-            <Text style={styles.text_botao}>Editar Item</Text>
-          </Pressable>
-
-          {!solicitante && (
-            <Pressable style={[styles.botao, { backgroundColor: '#f4a6a6' }]} onPress={apagar}>
-              <Text style={styles.text_botao}>Apagar Item</Text>
+          {!item.devolvido && (
+            <Pressable
+              style={styles.botao}
+              onPress={() => navigation.navigate('EditarItem', { item })}
+            >
+              <Text style={styles.text_botao}>Editar Item</Text>
             </Pressable>
           )}
+
+          {(!solicitante || item.devolvido) &&
+            (confirmando ? (
+              <>
+                <Text style={styles.erro}>Tem certeza que deseja apagar este item?</Text>
+                <Pressable style={[styles.botao, styles.perigo]} onPress={apagar}>
+                  <Text style={styles.text_botao}>Confirmar exclusão</Text>
+                </Pressable>
+                <Pressable style={styles.botao} onPress={() => setConfirmando(false)}>
+                  <Text style={styles.text_botao}>Cancelar</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Pressable style={[styles.botao, styles.perigo]} onPress={() => setConfirmando(true)}>
+                <Text style={styles.text_botao}>Apagar Item</Text>
+              </Pressable>
+            ))}
         </>
       )}
 
@@ -180,6 +200,16 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginBottom: 16,
   },
+  status: {
+    fontSize: 14,
+    color: '#2e7d32',
+    marginBottom: 4,
+  },
+  erro: {
+    color: '#c62828',
+    marginTop: 12,
+    maxWidth: 320,
+  },
   botao: {
     borderRadius: 100,
     height: 40,
@@ -188,6 +218,9 @@ const styles = StyleSheet.create({
     margin: 12,
     backgroundColor: '#b7afff',
     alignSelf: 'flex-start',
+  },
+  perigo: {
+    backgroundColor: '#f4a6a6',
   },
   text_botao: {
     color: '#121212',

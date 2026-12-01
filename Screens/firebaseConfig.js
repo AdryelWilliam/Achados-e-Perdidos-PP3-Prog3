@@ -49,6 +49,8 @@ export const mensagemErro = (error) => {
       return 'Sem conexão com a internet.';
     case 'auth/operation-not-allowed':
       return 'Login por email e senha não está ativado no Firebase.';
+    case 'auth/requires-recent-login':
+      return 'Por segurança, saia e entre novamente para alterar o email.';
     default:
       return 'Algo deu errado. Tente novamente.';
   }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { StyleSheet, Text, View, Pressable, Alert, Image } from 'react-native';
+import { StyleSheet, Text, View, Pressable, Image } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,17 +10,21 @@ import { processar, comLimite } from './utilitarios';
 
 const Perfil = ({ navigation }) => {
   const [fotoPerfil, setFotoPerfil] = useState(null);
+  const [nomePerfil, setNomePerfil] = useState(null);
   const [erro, setErro] = useState("");
 
   const usuario = auth.currentUser;
-  const nome = usuario?.displayName || 'Usuário';
+  const nome = nomePerfil || usuario?.displayName || 'Usuário';
   const email = usuario?.email || '';
 
   useEffect(() => {
     if (!usuario) return;
     return onSnapshot(
       doc(db, 'usuarios', usuario.uid),
-      (s) => setFotoPerfil(s.data()?.foto || null),
+      (s) => {
+        setFotoPerfil(s.data()?.foto || null);
+        setNomePerfil(s.data()?.nome || null);
+      },
       () => setErro('Não foi possível carregar a foto.')
     );
   }, []);
@@ -98,7 +102,7 @@ const Perfil = ({ navigation }) => {
 
       <Pressable
         style={({ pressed }) => [styles.botao, pressed && styles.botaoPressionado]}
-        onPress={() => Alert.alert('Configurações', 'Botão "Configurações" pressionado')}
+        onPress={() => navigation.navigate('Configuracoes')}
       >
         <Ionicons name="settings-outline" size={31} color="#aaa" />
         <Text style={styles.textoBotao}>Configurações</Text>

@@ -15,44 +15,9 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
+import { rotuloStatus } from './utilitarios';
 
 //https://reactnative.dev/docs/tutorial
-
-const itens = [
-  {
-    nome: 'Item 1',
-    avatar_url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7CuFWYHxngNBxvuv_fCb6Gc_J0znbdDM2DIHX-xY8jQ&s',
-    local: 'Sala 01',
-    data: '10/09/2026',
-    //icon: 'apparel',
-    descricao: 'O item 1 foi encontrado em tal lugar em tal dia'
-  },
-  {
-    nome: 'Item 2',
-    avatar_url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ6kRNdZzBxQ2nXriy7lsr72-ii7iBbzc7HfLqzDEK_w&s=10',
-    local: 'Sala 16',
-    data: '23/07/2026',
-    //icon: 'cards-stack',
-    descricao: 'O item 2 foi encontrado em tal lugar em tal dia'
-  },
-  {
-    nome: 'Item 3',
-    avatar_url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ6kRNdZzBxQ2nXriy7lsr72-ii7iBbzc7HfLqzDEK_w&s=10',
-    local: 'Sala 11',
-    data: '17/02/2026',
-    //icon: 'cards-stack',
-    descricao: 'O item 3 foi encontrado em tal lugar em tal dia'
-  },
-]
-
-const itensExemplo = itens.map((item, indice) => ({
-  id: `exemplo-${indice}`,
-  titulo: item.nome,
-  imagem: item.avatar_url,
-  local: item.local,
-  data: item.data,
-  descricao: item.descricao,
-}));
 
 const ABAS = [
   { chave: 'todos', rotulo: 'Todos' },
@@ -83,9 +48,9 @@ const ItemCard = ({ item }) => (
       <Text style={styles.text_item}>{item.local} - {item.data}</Text>
     ) : null}
     <Text style={styles.text_item} numberOfLines={2}>{item.descricao}</Text>
-    {item.recuperacaoSolicitadaPor ? (
+    {rotuloStatus(item) ? (
       <Text style={styles.aviso_item} numberOfLines={1}>
-        Pedido de: {item.recuperacaoSolicitadaPor.nome}
+        {rotuloStatus(item)} - {item.recuperacaoSolicitadaPor.nome}
       </Text>
     ) : null}
   </View>
@@ -124,13 +89,12 @@ const Inicial = () => {
 
   const uid = auth.currentUser?.uid;
 
-  // itens de exemplo só aparecem na aba "Todos"
   const porAba =
     aba === 'meus'
       ? itensBanco.filter((item) => item.donoId === uid)
       : aba === 'solicitados'
         ? itensBanco.filter((item) => item.recuperacaoSolicitadaPor?.id === uid)
-        : [...itensBanco, ...itensExemplo];
+        : itensBanco.filter((item) => !item.devolvido);
 
   const termo = pesquisa.trim().toLowerCase();
   const itensFiltrados = porAba.filter((item) =>

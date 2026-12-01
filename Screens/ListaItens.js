@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
+import { rotuloStatus } from './utilitarios';
 
 const ListaItens = ({ route, navigation }) => {
     const tipo = route.params?.tipo; // 'meus' ou 'solicitados'
@@ -74,9 +75,9 @@ const ListaItens = ({ route, navigation }) => {
                     <View style={{ flex: 1 }}>
                         <Text style={styles.titulo}>{item.titulo}</Text>
                         <Text style={styles.sub}>{item.local} - {item.data}</Text>
-                        {tipo === 'meus' && item.recuperacaoSolicitadaPor && (
+                        {rotuloStatus(item) && (
                             <Text style={styles.aviso}>
-                                Pedido de: {item.recuperacaoSolicitadaPor.nome}
+                                {rotuloStatus(item)}{tipo === 'meus' ? ` - ${item.recuperacaoSolicitadaPor.nome}` : ''}
                             </Text>
                         )}
                     </View>

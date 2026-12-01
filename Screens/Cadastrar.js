@@ -2,7 +2,8 @@ import { useState } from "react";
 import { StyleSheet, Text, Pressable, ScrollView, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { auth, mensagemErro } from './firebaseConfig';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db, mensagemErro } from './firebaseConfig';
 
 const Cadastrar = () => {
   const [email, onChangeEmail] = useState("");
@@ -23,6 +24,7 @@ const Cadastrar = () => {
     try {
       const credencial = await createUserWithEmailAndPassword(auth, email.trim(), senha);
       await updateProfile(credencial.user, { displayName: nome.trim() });
+      await setDoc(doc(db, 'usuarios', credencial.user.uid), { nome: nome.trim() }, { merge: true }).catch(() => { });
     } catch (e) {
       setErro(mensagemErro(e));
       setCarregando(false);

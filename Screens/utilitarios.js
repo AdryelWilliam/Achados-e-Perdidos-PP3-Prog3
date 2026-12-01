@@ -1,4 +1,3 @@
-import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 
@@ -32,8 +31,7 @@ export const processar = async (asset) => {
 export const escolherDaGaleria = async () => {
   const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permissao.granted) {
-    Alert.alert('Permissão necessária', 'Permissão para acessar a biblioteca de imagens é necessária');
-    return null;
+    throw new Error('Permissão para acessar a biblioteca de imagens é necessária');
   }
 
   const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -50,8 +48,7 @@ export const escolherDaGaleria = async () => {
 export const tirarFotoCamera = async () => {
   const permissao = await ImagePicker.requestCameraPermissionsAsync();
   if (!permissao.granted) {
-    Alert.alert('Permissão necessária', 'Permissão para acessar a câmera é necessária');
-    return null;
+    throw new Error('Permissão para acessar a câmera é necessária');
   }
 
   const resultado = await ImagePicker.launchCameraAsync({
@@ -63,3 +60,6 @@ export const tirarFotoCamera = async () => {
   if (resultado.canceled) return null;
   return processar(resultado.assets[0]);
 };
+
+export const rotuloStatus = (item) =>
+  item.devolvido ? 'Devolvido' : item.recuperacaoSolicitadaPor?.status === 'aceito' ? 'Pedido aceito' : item.recuperacaoSolicitadaPor ? 'Pedido pendente' : null;
