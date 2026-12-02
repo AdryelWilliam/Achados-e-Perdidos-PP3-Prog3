@@ -93,14 +93,14 @@ const RegistrarItem = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        style={{ flex: 1, width: '100%' }}
+        style={{ flex: 1, width: '88%', }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           contentContainerStyle={styles.view}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.quest}>
+          <View>
             <Text style={styles.text}>Foto</Text>
 
             {imagem && <Image source={{ uri: imagem }} style={styles.imagem} />}
@@ -119,6 +119,7 @@ const RegistrarItem = ({ navigation }) => {
               style={styles.input_quest}
               value={titulo}
               onChangeText={onChangeTitulo}
+              placeholder="Digite o título do item"
             />
 
             <Text style={styles.text}>Local</Text>
@@ -127,19 +128,21 @@ const RegistrarItem = ({ navigation }) => {
               style={styles.input_quest}
               value={local}
               onChangeText={onChangeLocal}
+              placeholder="Digite o local em que foi encontrado"
             />
 
             <Text style={styles.text}>Data</Text>
 
             <SeletorData value={data} onChange={onChangeData} />
 
-            <Text style={styles.text}>Descrição</Text>
+            <Text style={styles.text}>Descrição (opcional)</Text>
 
             <TextInput
               style={styles.descricao}
               value={descricao}
               onChangeText={onChangeDescricao}
               multiline={true}
+              placeholder="Digite a descrição do item"
             />
 
             {erro !== "" && <Text style={styles.erro}>{erro}</Text>}
@@ -169,15 +172,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   view: {
-    backgroundColor: '#fff',
+    backgroundColor: '#fafafa',
     alignItems: 'flex-start',
     justifyContent: 'center',
     alignContent: 'stretch',
     width: '100%',
-    paddingBottom: 40,
-  },
-  quest: {
-    width: '100%',
+    height: '95%',
+    paddingTop: 10,
+    paddingBottom: 10,
+    borderRadius: 25,
   },
   input_quest: {
     borderWidth: 1,
@@ -198,8 +201,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fffefe',
   },
   text: {
-    marginEnd: 250,
+    marginEnd: 150,
     marginHorizontal: 30,
+    marginTop: 5,
     fontSize: 17,
   },
   erro: {
@@ -209,26 +213,30 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   text_botao: {
-    color: '#121212',
-    alignSelf: 'center',
+    color: 'black',
   },
   pressable: {
     borderRadius: 100,
-    height: 35,
-    width: 165,
-    padding: 8,
+    height: 40,
+    width: 145,
+    padding: 5,
     margin: 10,
+    marginLeft: 50,
     backgroundColor: '#bebbf7',
     alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   registrar: {
     borderRadius: 100,
-    height: 40,
-    width: 200,
+    height: 45,
+    width: 180,
     padding: 10,
     margin: 10,
     backgroundColor: '#94b6f6',
     alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   //https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow
   imagem: {
