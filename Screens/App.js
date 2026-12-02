@@ -14,8 +14,11 @@ import Login from './Login';
 import Cadastrar from './Cadastrar';
 import Perfil from './Perfil';
 import ListaItens from './ListaItens';
+<<<<<<< HEAD
 import Configuracoes from './Configuracoes';
 import EditarPerfil from './EditarPerfil';
+=======
+>>>>>>> upstream/branch-eduarda
 
 const Stack = createNativeStackNavigator();
 
@@ -104,6 +107,10 @@ function App() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+<<<<<<< HEAD
+=======
+
+>>>>>>> upstream/branch-eduarda
   );
 }
 

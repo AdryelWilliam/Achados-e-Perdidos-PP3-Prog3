@@ -34,11 +34,11 @@ const Cadastrar = () => {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        style={{ flex: 1, width: '100%' }}
+        style={{ flex: 1, width: '100%', alignItems: "center" }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
       <ScrollView keyboardShouldPersistTaps="handled">
-        <Text style={{ marginVertical: 75, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
+        <Text style={{ marginVertical: 65, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
 
         <Text style={styles.text}>Nome</Text>
         <TextInput
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: 100,
     height: 40,
     width: 320,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   pressable: {
     backgroundColor: '#AFA9FF',
-    width: 220,
+    width: 200,
     height: 40,
     borderRadius: 35,
     marginTop: 50,

@@ -57,7 +57,6 @@ const ItemCard = ({ item }) => (
 );
 
 const Inicial = () => {
-  //de SearchBar - React Native elements
   //const [pesquisa, setPesquisa] = useState("");
   const navigation = useNavigation();
 
@@ -94,7 +93,11 @@ const Inicial = () => {
       ? itensBanco.filter((item) => item.donoId === uid)
       : aba === 'solicitados'
         ? itensBanco.filter((item) => item.recuperacaoSolicitadaPor?.id === uid)
+<<<<<<< HEAD
         : itensBanco.filter((item) => !item.devolvido);
+=======
+        : [...itensBanco];
+>>>>>>> upstream/branch-eduarda
 
   const termo = pesquisa.trim().toLowerCase();
   const itensFiltrados = porAba.filter((item) =>
@@ -124,14 +127,8 @@ const Inicial = () => {
   //do ListItem - React Native Elements
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#ececec', }}>
       <View style={styles.container}>
-
-        {/*<SearchBar
-          placeholder='Pesquisar...'
-          onChangeText={this.setPesquisa}
-          value = {pesquisa}
-        />*/}
 
         <TextInput
           style={styles.barra_pesquisa}
@@ -219,13 +216,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#e3e2e2',
   },
   abaAtiva: {
-    backgroundColor: '#b7afff',
+    backgroundColor: '#c7c1fe',
   },
   abaTexto: {
     color: '#555',
   },
   abaTextoAtivo: {
-    color: '#121212',
+    color: '#6241ba',
     fontWeight: '600',
   },
   text_botao: {
@@ -233,8 +230,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   itens: {
-    marginTop: 20,
+    marginTop: 18,
     marginHorizontal: 30,
+    marginBottom: 2.5,
   },
   item: {
     height: 230,
@@ -278,6 +276,8 @@ const styles = StyleSheet.create({
     marginTop: 40,
     fontSize: 16,
     color: '#555',
+    marginHorizontal: 30,
+    alignSelf: 'center',
   },
 });
 
