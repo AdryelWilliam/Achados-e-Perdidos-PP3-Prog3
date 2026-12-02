@@ -86,7 +86,7 @@ const EditarItem = ({ route, navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        style={{ flex: 1, width: '100%' }}
+        style={{ flex: 1, width: '88%', }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
@@ -173,12 +173,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   view: {
-    backgroundColor: '#fff',
+     backgroundColor: '#fafafa',
     alignItems: 'flex-start',
     justifyContent: 'center',
     alignContent: 'stretch',
     width: '100%',
-    paddingBottom: 40,
+    paddingTop: 10,
+    paddingBottom: 10,
+    borderRadius: 25,
   },
   quest: {
     width: '100%',

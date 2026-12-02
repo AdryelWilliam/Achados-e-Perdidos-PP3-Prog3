@@ -100,7 +100,7 @@ const RegistrarItem = ({ navigation }) => {
           contentContainerStyle={styles.view}
           keyboardShouldPersistTaps="handled"
         >
-          <View>
+          <View style={styles.quest}>
             <Text style={styles.text}>Foto</Text>
 
             {imagem && <Image source={{ uri: imagem }} style={styles.imagem} />}
@@ -177,10 +177,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignContent: 'stretch',
     width: '100%',
-    height: '95%',
     paddingTop: 10,
     paddingBottom: 10,
     borderRadius: 25,
+  },
+  quest: {
+    width: '100%'
   },
   input_quest: {
     borderWidth: 1,
