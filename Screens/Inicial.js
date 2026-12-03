@@ -93,11 +93,7 @@ const Inicial = () => {
       ? itensBanco.filter((item) => item.donoId === uid)
       : aba === 'solicitados'
         ? itensBanco.filter((item) => item.recuperacaoSolicitadaPor?.id === uid)
-<<<<<<< HEAD
-        : itensBanco.filter((item) => !item.devolvido);
-=======
         : [...itensBanco];
->>>>>>> upstream/branch-eduarda
 
   const termo = pesquisa.trim().toLowerCase();
   const itensFiltrados = porAba.filter((item) =>

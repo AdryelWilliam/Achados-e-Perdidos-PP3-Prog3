@@ -35,10 +35,10 @@ const Cadastrar = () => {
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
         style={{ flex: 1, width: '100%', alignItems: "center" }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
       >
       <ScrollView keyboardShouldPersistTaps="handled">
-        <Text style={{ marginVertical: 65, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
+        <Text style={{ marginVertical: 30, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
 
         <Text style={styles.text}>Nome</Text>
         <TextInput

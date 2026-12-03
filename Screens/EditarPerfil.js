@@ -50,7 +50,7 @@ const EditarPerfil = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView style={{ flex: 1, width: '100%' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={{ flex: 1, width: '100%' }} behavior="padding">
         <ScrollView keyboardShouldPersistTaps="handled">
           <Text style={styles.text}>Nome</Text>
           <TextInput style={styles.input} onChangeText={onChangeNome} value={nome} placeholder="Digite seu nome" />
