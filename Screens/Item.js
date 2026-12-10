@@ -159,13 +159,9 @@ const Item = ({ route, navigation }) => {
 
       <Text style={styles.titulo}>{item.titulo}</Text>
 
-<<<<<<< HEAD
       {status && <Text style={styles.status}>{status}</Text>}
 
-      <Text style={styles.rotulo}>Local</Text>
-=======
       <Text style={styles.rotulo}>Onde foi Achado</Text>
->>>>>>> upstream/branch-eduarda
       <Text style={styles.valor}>{item.local || 'Não informado'}</Text>
 
       <Text style={styles.rotulo}>Quando foi Achado</Text>

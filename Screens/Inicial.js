@@ -43,22 +43,14 @@ const ItemCard = ({ item }) => (
         <Ionicons name="image-outline" size={60} color="#aaa" />
       </View>
     )}
-    <View stylw={styles.detalhes}>
+    <View style={styles.detalhes}>
     <Text style={styles.titulo_item}>{item.titulo}</Text>
     {item.local || item.data ? (
       <Text style={styles.text_item}>{item.local} - {item.data}</Text>
     ) : null}
-<<<<<<< HEAD
-    <Text style={styles.text_item} numberOfLines={2}>{item.descricao}</Text>
     {rotuloStatus(item) ? (
       <Text style={styles.aviso_item} numberOfLines={1}>
-        {rotuloStatus(item)} - {item.recuperacaoSolicitadaPor.nome}
-=======
-    {/*<Text style={styles.text_item} numberOfLines={2}>{item.descricao}</Text>*/}
-    {item.recuperacaoSolicitadaPor ? (
-      <Text style={styles.aviso_item} numberOfLines={1}>
-        Recuperação solicitada por: {item.recuperacaoSolicitadaPor.nome}
->>>>>>> upstream/branch-eduarda
+        {rotuloStatus(item)} - {item.recuperacaoSolicitadaPor?.nome}
       </Text>
     ) : null}
     </View>
@@ -143,13 +135,6 @@ const Inicial = () => {
           value={pesquisa}
         />
 
-        <Pressable
-          style={styles.reg_item}
-          onPress={() => navigation.navigate('RegistrarItem')}
-        >
-          <Text style={styles.text_botao}>Registrar Item Perdido</Text>
-        </Pressable>
-
         <View style={styles.abas}>
           {ABAS.map((a) => (
             <Pressable
@@ -178,6 +163,20 @@ const Inicial = () => {
         )}
 
       </View>
+
+      <View style={styles.barra}>
+        <Pressable style={styles.barraItem}>
+          <Ionicons name="home" size={28} color="#6241ba" />
+        </Pressable>
+        <View style={styles.barraItem}>
+          <Pressable style={styles.barraMais} onPress={() => navigation.navigate('RegistrarItem')}>
+            <Ionicons name="add" size={32} color="#fff" />
+          </Pressable>
+        </View>
+        <Pressable style={styles.barraItem} onPress={() => navigation.navigate('Perfil')}>
+          <Ionicons name="person-outline" size={28} color="#555" />
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -197,15 +196,6 @@ const styles = StyleSheet.create({
     margin: 10,
     paddingLeft: 20,
     backgroundColor: '#e3e2e2',
-    alignSelf: 'center',
-  },
-  reg_item: {
-    borderRadius: 100,
-    height: 40,
-    width: 200,
-    padding: 10,
-    margin: 10,
-    backgroundColor: '#94b6f6',
     alignSelf: 'center',
   },
   abas: {
@@ -229,10 +219,6 @@ const styles = StyleSheet.create({
   abaTextoAtivo: {
     color: '#6241ba',
     fontWeight: '600',
-  },
-  text_botao: {
-    color: '#121212',
-    alignSelf: 'center',
   },
   itens: {
     flex: 1,
@@ -282,6 +268,29 @@ const styles = StyleSheet.create({
   },
   semImagem: {
     backgroundColor: '#dcdcdc',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barra: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+    height: 60,
+    width: '100%',
+  },
+  barraItem: {
+    flex: 1,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barraMais: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#6241ba',
     alignItems: 'center',
     justifyContent: 'center',
   },
