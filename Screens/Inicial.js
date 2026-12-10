@@ -42,16 +42,18 @@ const ItemCard = ({ item }) => (
         <Ionicons name="image-outline" size={60} color="#aaa" />
       </View>
     )}
+    <View stylw={styles.detalhes}>
     <Text style={styles.titulo_item}>{item.titulo}</Text>
     {item.local || item.data ? (
       <Text style={styles.text_item}>{item.local} - {item.data}</Text>
     ) : null}
-    <Text style={styles.text_item} numberOfLines={2}>{item.descricao}</Text>
+    {/*<Text style={styles.text_item} numberOfLines={2}>{item.descricao}</Text>*/}
     {item.recuperacaoSolicitadaPor ? (
       <Text style={styles.aviso_item} numberOfLines={1}>
-        Pedido de: {item.recuperacaoSolicitadaPor.nome}
+        Recuperação solicitada por: {item.recuperacaoSolicitadaPor.nome}
       </Text>
     ) : null}
+    </View>
   </View>
 );
 
@@ -196,7 +198,7 @@ const styles = StyleSheet.create({
     padding: 10,
     margin: 10,
     backgroundColor: '#94b6f6',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
   },
   abas: {
     flexDirection: 'row',
@@ -225,20 +227,27 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   itens: {
+    flex: 1,
     marginTop: 18,
     marginHorizontal: 30,
     marginBottom: 2.5,
   },
   item: {
-    height: 230,
-    width: 230,
-    borderWidth: 2,
-    borderRadius: 15,
+    flex: 1,
+    flexDirection: 'row',
+    height: 100,
+    width: 350,
+    borderWidth: 0.5,
+    borderRadius: 10,
     borderColor: '#e2dcdc',
     boxShadow: '0px 2px 4px rgba(59, 59, 59, 0.21)',
     backgroundColor: '#ededed',
     alignSelf: 'flex-start',
-    padding: 5,
+  },
+  detalhes:{
+    flex: 1,
+    flexDirection: 'column',
+    flexWrap: 'wrap',
   },
   titulo_item: {
     fontSize: 15,
@@ -246,8 +255,10 @@ const styles = StyleSheet.create({
   },
   text_item: {
     fontSize: 12,
+    color: '#555',
     marginBottom: 3,
     marginLeft: 10,
+    width: 200,
   },
   aviso_item: {
     fontSize: 12,
@@ -256,11 +267,10 @@ const styles = StyleSheet.create({
   },
   //https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow
   imagem: {
-    height: 100,
-    width: 100,
+    height: 98.5,
+    width: 99,
     alignSelf: 'center',
-    margin: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   semImagem: {
     backgroundColor: '#dcdcdc',

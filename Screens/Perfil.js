@@ -85,7 +85,7 @@ const Perfil = ({ navigation }) => {
         onPress={() => navigation.navigate('MeusItens')}
       >
         <Ionicons name="list-outline" size={29} color="#aaa" />
-        <Text style={styles.textoBotao}>Meus itens</Text>
+        <Text style={styles.textoBotao}>Registrados por Mim</Text>
       </Pressable>
 
       <Pressable
@@ -93,7 +93,7 @@ const Perfil = ({ navigation }) => {
         onPress={() => navigation.navigate('ItensSolicitados')}
       >
         <Ionicons name="hand-left-outline" size={29} color="#aaa" />
-        <Text style={styles.textoBotao}>Itens solicitados</Text>
+        <Text style={styles.textoBotao}>Solicitados por Mim</Text>
       </Pressable>
 
       <Pressable
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   botao: {
-    width: '60%',
+    width: '70%',
     height: 70,
     borderRadius: 36,
     backgroundColor: '#f7f7f7',

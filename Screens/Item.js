@@ -106,13 +106,13 @@ const Item = ({ route, navigation }) => {
 
       <Text style={styles.titulo}>{item.titulo}</Text>
 
-      <Text style={styles.rotulo}>Local</Text>
+      <Text style={styles.rotulo}>Onde foi Achado</Text>
       <Text style={styles.valor}>{item.local || 'Não informado'}</Text>
 
-      <Text style={styles.rotulo}>Data</Text>
+      <Text style={styles.rotulo}>Quando foi Achado</Text>
       <Text style={styles.valor}>{item.data || 'Não informado'}</Text>
 
-      <Text style={styles.rotulo}>Descrição</Text>
+      <Text style={styles.rotulo}>Descrição do Item</Text>
       <Text style={styles.valor}>{item.descricao || 'Sem descrição'}</Text>
 
       <Text style={styles.rotulo}>Registrado por</Text>
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
   botao: {
     borderRadius: 100,
     height: 40,
-    width: 200,
+    width: 120,
     padding: 10,
     margin: 12,
     backgroundColor: '#b7afff',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
   },
   text_botao: {
     color: '#121212',

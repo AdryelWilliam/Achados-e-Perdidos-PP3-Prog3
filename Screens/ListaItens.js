@@ -52,7 +52,7 @@ const ListaItens = ({ route, navigation }) => {
     return (
         <FlatList
             style={{ backgroundColor: '#ececec' }}
-            contentContainerStyle={{ padding: 20 }}
+            contentContainerStyle={{ padding: 20,}}
             data={itens}
             keyExtractor={(item) => item.id}
             ListEmptyComponent={
@@ -72,7 +72,7 @@ const ListaItens = ({ route, navigation }) => {
                         </View>
                     )}
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.titulo}>{item.titulo}</Text>
+                        <Text style={styles.titulo_item}>{item.titulo}</Text>
                         <Text style={styles.sub}>{item.local} - {item.data}</Text>
                         {tipo === 'meus' && item.recuperacaoSolicitadaPor && (
                             <Text style={styles.aviso}>
@@ -88,21 +88,52 @@ const ListaItens = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
     card: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#ededed',
-        borderWidth: 2,
+        flex: 1,
+        flexDirection: 'column',
+        height: 230,
+        width: 180,
+        borderWidth: 0.5,
+        borderRadius: 10,
         borderColor: '#e2dcdc',
-        borderRadius: 15,
-        padding: 10,
+        boxShadow: '0px 2px 4px rgba(59, 59, 59, 0.21)',
+        backgroundColor: '#ededed',
+        alignSelf: 'flex-start',
         marginBottom: 15,
+        marginHorizontal: 10,
     },
-    imagem: { height: 70, width: 70, borderRadius: 10, marginRight: 12 },
-    semImagem: { backgroundColor: '#dcdcdc', alignItems: 'center', justifyContent: 'center' },
-    titulo: { fontSize: 16 },
-    sub: { fontSize: 12, color: '#555' },
-    aviso: { fontSize: 12, color: '#2e7d32', marginTop: 4 },
-    vazio: { marginTop: 40, fontSize: 16, color: '#555', textAlign: 'center' },
+    imagem: { 
+        height: 150,
+        width: 175,
+        alignSelf: 'center',
+        borderRadius: 8,
+    },
+    semImagem: { 
+        backgroundColor: '#dcdcdc', 
+        alignItems: 'center', 
+        justifyContent: 'center' 
+    },
+    titulo_item: {
+        fontSize: 15,
+        margin: 5,
+    },
+    sub: { 
+        fontSize: 12, 
+        color: '#555',
+        marginBottom: 3,
+        marginLeft: 10,
+        width: 200,
+    },
+    aviso: { 
+        fontSize: 12, 
+        color: '#2e7d32', 
+        marginTop: 4 
+    },
+    vazio: { 
+        marginTop: 40, 
+        fontSize: 16, 
+        color: '#555', 
+        textAlign: 'center' 
+    },
 });
 
 export default ListaItens;
