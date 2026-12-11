@@ -9,8 +9,6 @@ import { auth, db } from './firebaseConfig';
 import SeletorData from './SeletorData';
 import { escolherDaGaleria, tirarFotoCamera, comLimite } from './utilitarios';
 
-//https://reactnative.dev/docs/tutorial
-
 const RegistrarItem = ({ navigation }) => {
   const [titulo, onChangeTitulo] = useState("");
   const [local, onChangeLocal] = useState("");
@@ -20,15 +18,6 @@ const RegistrarItem = ({ navigation }) => {
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
 
-  //de Dropdown Picker em: https://hossein-zare.github.io/react-native-dropdown-picker-website/docs/usage
-  /*const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(null);
-  const [items, setItems] = useState([
-    { label: 'Garrafa', value: 'garrafa' },
-    { label: 'Relógio', value: 'relogio' },
-  ]);*/
-
-  //https://docs.expo.dev/versions/latest/sdk/imagepicker/
   const escolherImagem = async () => {
     try {
       const nova = await escolherDaGaleria();
@@ -88,13 +77,12 @@ const RegistrarItem = ({ navigation }) => {
     }
   };
 
-  //https://medium.com/free-code-camp/how-to-make-your-react-native-app-respond-gracefully-when-the-keyboard-pops-up-7442c1535580 = integração do teclado
-
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        style={{ flex: 1, width: '88%', }}
-        behavior="padding"
+        style={{ flex: 1, width: '88%' }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
         <ScrollView
           contentContainerStyle={styles.view}
@@ -240,7 +228,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  //https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow
   imagem: {
     height: 200,
     width: 200,

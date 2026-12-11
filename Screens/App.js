@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View, Image } from 'react-native';
+import { ActivityIndicator, Pressable, View, Modal, StyleSheet, Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { onAuthStateChanged } from 'firebase/auth';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Ionicons } from '@expo/vector-icons';
-import { auth, db } from './firebaseConfig';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { useFonts, Poppins_600SemiBold } from '@expo-google-fonts/poppins';
+import { auth } from './firebaseConfig';
 import Inicial from './Inicial';
 import RegistrarItem from './RegistrarItem';
 import Item from './Item';
@@ -19,25 +20,55 @@ import EditarPerfil from './EditarPerfil';
 
 const Stack = createNativeStackNavigator();
 
-const FotoPerfil = () => {
-  const [foto, setFoto] = useState(null);
+const MenuCabecalho = ({ navigation }) => {
+  const [aberto, setAberto] = useState(false);
+  const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    return onSnapshot(doc(db, 'usuarios', uid), (s) => setFoto(s.data()?.foto || null), () => { });
-  }, []);
+  const ir = (tela) => { setAberto(false); navigation.navigate(tela); };
+  const sair = async () => { setAberto(false); try { await signOut(auth); } catch (e) { } };
 
-  return foto ? (
-    <Image source={{ uri: foto }} style={{ width: 32, height: 32, borderRadius: 16 }} />
-  ) : (
-    <Ionicons name="person-circle-outline" size={32} color="#000" />
+  const opcoes = [
+    { icone: 'list-outline', rotulo: 'Registrados por mim', acao: () => ir('MeusItens') },
+    { icone: 'hand-left-outline', rotulo: 'Solicitados por mim', acao: () => ir('ItensSolicitados') },
+    { icone: 'settings-outline', rotulo: 'Configurações', acao: () => ir('Configuracoes') },
+    { icone: 'log-out-outline', rotulo: 'Sair', acao: sair },
+  ];
+
+  return (
+    <>
+      <Pressable onPress={() => setAberto(true)} hitSlop={10}>
+        <Ionicons name="menu" size={30} color="#fff" />
+      </Pressable>
+      <Modal transparent visible={aberto} animationType="fade" onRequestClose={() => setAberto(false)}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setAberto(false)}>
+          <View style={[estilos.menu, { top: insets.top + 56 }]}>
+            {opcoes.map((o) => (
+              <Pressable key={o.rotulo} style={estilos.opcao} onPress={o.acao}>
+                <Ionicons name={o.icone} size={22} color="#555" />
+                <Text style={estilos.opcaoTexto}>{o.rotulo}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </>
   );
 };
+
+const estilos = StyleSheet.create({
+  menu: {
+    position: 'absolute', right: 12, backgroundColor: '#fff', borderRadius: 12,
+    paddingVertical: 6, minWidth: 220, elevation: 8,
+    boxShadow: '0px 4px 12px rgba(0,0,0,0.25)',
+  },
+  opcao: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16 },
+  opcaoTexto: { marginLeft: 12, fontSize: 16, color: '#111' },
+});
 
 function App() {
   const [usuario, setUsuario] = useState(null);
   const [carregando, setCarregando] = useState(true);
+  const [fontesOk] = useFonts({ Poppins_600SemiBold });
 
   useEffect(() => {
     const cancelar = onAuthStateChanged(auth, (user) => {
@@ -47,7 +78,7 @@ function App() {
     return cancelar;
   }, []);
 
-  if (carregando) {
+  if (carregando || !fontesOk) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" />
@@ -61,7 +92,10 @@ function App() {
         screenOptions={{
           headerShown: true,
           title: 'Achados e Perdidos',
-          headerStyle: { backgroundColor: '#c0bcbc' },
+          headerTitleAlign: 'center',
+          headerStyle: { backgroundColor: '#6241ba' },
+          headerTintColor: '#fff',
+          headerTitleStyle: { fontFamily: 'Poppins_600SemiBold', fontSize: 20 },
         }}
       >
         {usuario ? (
@@ -70,11 +104,7 @@ function App() {
               name="Inicial"
               component={Inicial}
               options={({ navigation }) => ({
-                headerRight: () => (
-                  <Pressable onPress={() => navigation.navigate('Perfil')}>
-                    <FotoPerfil />
-                  </Pressable>
-                ),
+                headerRight: () => <MenuCabecalho navigation={navigation} />,
               })}
             />
             <Stack.Screen name="RegistrarItem" component={RegistrarItem} />
@@ -104,7 +134,6 @@ function App() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
-
   );
 }
 

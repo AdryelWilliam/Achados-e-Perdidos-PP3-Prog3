@@ -4,7 +4,7 @@
     "slug": "achados-e-perdidos",
     "version": "1.0.0",
     "updates": {
-      "fallbackToCacheTimeout": 5000
+      "url": "https://u.expo.dev/89e3ae7a-75e3-4af9-9780-67405cd4a5cf"
     },
     "android": {
       "package": "com.adrel.achadosperdidos",
@@ -21,7 +21,8 @@
           "photosPermission": "Permita o acesso às fotos para anexar imagens aos itens e ao perfil.",
           "cameraPermission": "Permita o acesso à câmera para fotografar itens."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {
@@ -30,9 +31,6 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/89e3ae7a-75e3-4af9-9780-67405cd4a5cf"
     },
     "ios": {}
   }

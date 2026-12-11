@@ -1,28 +1,17 @@
 import { useState, useEffect } from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  Pressable,
-  FlatList,
-  TextInput,
-  TouchableHighlight,
-  Image,
-  ActivityIndicator,
-} from 'react-native';
+import { StyleSheet, Text, View, Pressable, FlatList, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
-import { rotuloStatus } from './utilitarios';
+import { normalizar } from './utilitarios';
+import CartaoItem from './CartaoItem';
 
-//https://reactnative.dev/docs/tutorial
-
-const ABAS = [
+const FILTROS = [
   { chave: 'todos', rotulo: 'Todos' },
-  { chave: 'meus', rotulo: 'Meus' },
-  { chave: 'solicitados', rotulo: 'Solicitados' },
+  { chave: 'meus', rotulo: 'Registrados por mim' },
+  { chave: 'solicitados', rotulo: 'Solicitados por mim' },
 ];
 
 const MENSAGEM_VAZIA = {
@@ -31,137 +20,104 @@ const MENSAGEM_VAZIA = {
   solicitados: 'Você ainda não solicitou a recuperação de nenhum item.',
 };
 
-const ItemCard = ({ item }) => (
-  <View style={styles.item}>
-    {item.imagem ? (
-      <Image
-        source={{ uri: item.imagem }}
-        style={styles.imagem}
-      />
-    ) : (
-      <View style={[styles.imagem, styles.semImagem]}>
-        <Ionicons name="image-outline" size={60} color="#aaa" />
-      </View>
-    )}
-    <View style={styles.detalhes}>
-    <Text style={styles.titulo_item}>{item.titulo}</Text>
-    {item.local || item.data ? (
-      <Text style={styles.text_item}>{item.local} - {item.data}</Text>
-    ) : null}
-    {rotuloStatus(item) ? (
-      <Text style={styles.aviso_item} numberOfLines={1}>
-        {rotuloStatus(item)} - {item.recuperacaoSolicitadaPor?.nome}
-      </Text>
-    ) : null}
-    </View>
-  </View>
-);
-
 const Inicial = () => {
-  //const [pesquisa, setPesquisa] = useState("");
   const navigation = useNavigation();
-
   const [pesquisa, onChangePesquisa] = useState("");
-  const [aba, setAba] = useState('todos');
+  const [filtro, setFiltro] = useState('todos');
+  const [filtroAberto, setFiltroAberto] = useState(false);
   const [itensBanco, setItensBanco] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
     const consulta = query(collection(db, 'itens'), orderBy('criadoEm', 'desc'));
-    const cancelar = onSnapshot(
+    return onSnapshot(
       consulta,
       (snapshot) => {
-        setItensBanco(
-          snapshot.docs.map((documento) => {
-            const { criadoEm, ...dados } = documento.data();
-            return { id: documento.id, ...dados };
-          })
-        );
+        setItensBanco(snapshot.docs.map((d) => {
+          const { criadoEm, ...dados } = d.data();
+          return { id: d.id, ...dados };
+        }));
         setCarregando(false);
       },
-      (erro) => {
-        console.log('Erro ao carregar itens:', erro);
-        setCarregando(false);
-      }
+      (erro) => { console.log('Erro ao carregar itens:', erro); setCarregando(false); }
     );
-    return cancelar;
   }, []);
 
   const uid = auth.currentUser?.uid;
+  const porFiltro =
+    filtro === 'meus' ? itensBanco.filter((i) => i.donoId === uid)
+    : filtro === 'solicitados' ? itensBanco.filter((i) => i.recuperacaoSolicitadaPor?.id === uid)
+    : itensBanco;
 
-  const porAba =
-    aba === 'meus'
-      ? itensBanco.filter((item) => item.donoId === uid)
-      : aba === 'solicitados'
-        ? itensBanco.filter((item) => item.recuperacaoSolicitadaPor?.id === uid)
-        : [...itensBanco];
-
-  const termo = pesquisa.trim().toLowerCase();
-  const itensFiltrados = porAba.filter((item) =>
-    !termo ||
-    [item.titulo, item.local, item.data].some((campo) =>
-      (campo || '').toLowerCase().includes(termo)
-    )
+  const termo = normalizar(pesquisa.trim());
+  const itensFiltrados = porFiltro.filter((item) =>
+    !termo || [item.titulo, item.local, item.data].some((c) => normalizar(c).includes(termo))
   );
 
-  const renderItem = ({ item }) => {
-
-    return (
-      <View style={styles.itens}>
-        <TouchableHighlight
-          activeOpacity={0.6}
-          underlayColor='#ddd'
-          onPress={() => navigation.navigate('Item', { item })}
-        >
-          <ItemCard
-            item={item}
-          />
-        </TouchableHighlight>
-      </View>
-    )
-  }
-
-  //do ListItem - React Native Elements
+  const filtroAtual = FILTROS.find((f) => f.chave === filtro);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#ececec', }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#ececec' }} edges={['bottom', 'left', 'right']}>
       <View style={styles.container}>
-
-        <TextInput
-          style={styles.barra_pesquisa}
-          inputMode='search'
-          placeholder="Pesquisar por título, local ou data..."
-          onChangeText={onChangePesquisa}
-          value={pesquisa}
-        />
-
-        <View style={styles.abas}>
-          {ABAS.map((a) => (
-            <Pressable
-              key={a.chave}
-              style={[styles.aba, aba === a.chave && styles.abaAtiva]}
-              onPress={() => setAba(a.chave)}
-            >
-              <Text style={[styles.abaTexto, aba === a.chave && styles.abaTextoAtivo]}>
-                {a.rotulo}
-              </Text>
+        <View style={styles.barra_pesquisa}>
+          <Ionicons name="search" size={20} color="#777" />
+          <TextInput
+            style={styles.campoPesquisa}
+            inputMode="search"
+            placeholder="Pesquisar por título, local ou data..."
+            onChangeText={onChangePesquisa}
+            value={pesquisa}
+          />
+          {pesquisa.length > 0 && (
+            <Pressable onPress={() => onChangePesquisa("")} hitSlop={10}>
+              <Ionicons name="close-circle" size={20} color="#777" />
             </Pressable>
-          ))}
+          )}
+        </View>
+
+        <View style={styles.dropdown}>
+          <Pressable style={styles.dropdownBotao} onPress={() => setFiltroAberto((v) => !v)}>
+            <Ionicons name="filter-outline" size={18} color="#6241ba" />
+            <Text style={styles.dropdownTexto}>{filtroAtual.rotulo}</Text>
+            <Ionicons name={filtroAberto ? 'chevron-up' : 'chevron-down'} size={18} color="#555" />
+          </Pressable>
+
+          {filtroAberto && (
+            <View style={styles.dropdownLista}>
+              {FILTROS.map((f) => (
+                <Pressable
+                  key={f.chave}
+                  style={[styles.dropdownOpcao, filtro === f.chave && styles.dropdownOpcaoAtiva]}
+                  onPress={() => { setFiltro(f.chave); setFiltroAberto(false); }}
+                >
+                  <Text style={[styles.dropdownOpcaoTexto, filtro === f.chave && styles.dropdownOpcaoTextoAtivo]}>
+                    {f.rotulo}
+                  </Text>
+                  {filtro === f.chave && <Ionicons name="checkmark" size={18} color="#6241ba" />}
+                </Pressable>
+              ))}
+            </View>
+          )}
         </View>
 
         {carregando ? (
           <ActivityIndicator size="large" style={{ marginTop: 40 }} />
         ) : (
           <FlatList
+            style={{ width: '100%' }}
+            contentContainerStyle={{ padding: 16 }}
             data={itensFiltrados}
-            renderItem={renderItem}
+            numColumns={2}
+            columnWrapperStyle={{ gap: 12 }}
             keyExtractor={(item) => item.id}
-            ListEmptyComponent={
-              <Text style={styles.vazio}>{MENSAGEM_VAZIA[aba]}</Text>
-            }
+            renderItem={({ item }) => (
+              <CartaoItem item={item} onPress={() => navigation.navigate('Item', { item })} />
+            )}
+            ListEmptyComponent={<Text style={styles.vazio}>{MENSAGEM_VAZIA[filtro]}</Text>}
+            keyboardShouldPersistTaps="handled"
+            onScrollBeginDrag={() => setFiltroAberto(false)}
           />
         )}
-
       </View>
 
       <View style={styles.barra}>
@@ -179,128 +135,43 @@ const Inicial = () => {
       </View>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#ececec',
-    alignItems: 'center',
-  },
+  container: { flex: 1, backgroundColor: '#ececec', alignItems: 'center' },
   barra_pesquisa: {
-    borderWidth: 1,
-    borderRadius: 100,
-    height: 40,
-    width: 320,
-    padding: 10,
-    margin: 10,
-    paddingLeft: 20,
-    backgroundColor: '#e3e2e2',
-    alignSelf: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    borderWidth: 1, borderRadius: 100, height: 40, width: '90%',
+    marginTop: 10, marginBottom: 8, paddingHorizontal: 14, backgroundColor: '#e3e2e2',
   },
-  abas: {
-    flexDirection: 'row',
-    marginTop: 4,
-    marginBottom: 4,
+  campoPesquisa: { flex: 1, height: 40 },
+  dropdown: { width: '90%', zIndex: 10, marginBottom: 4 },
+  dropdownBotao: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    height: 40, paddingHorizontal: 14, borderRadius: 12,
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#d0d0d0',
   },
-  aba: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 100,
-    marginHorizontal: 4,
-    backgroundColor: '#e3e2e2',
+  dropdownTexto: { flex: 1, fontSize: 15, color: '#111' },
+  dropdownLista: {
+    position: 'absolute', top: 44, left: 0, right: 0, zIndex: 20,
+    backgroundColor: '#fff', borderRadius: 12, paddingVertical: 4,
+    borderWidth: 1, borderColor: '#d0d0d0', elevation: 10,
+    boxShadow: '0px 4px 12px rgba(0,0,0,0.2)',
   },
-  abaAtiva: {
-    backgroundColor: '#c7c1fe',
+  dropdownOpcao: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 12, paddingHorizontal: 14,
   },
-  abaTexto: {
-    color: '#555',
-  },
-  abaTextoAtivo: {
-    color: '#6241ba',
-    fontWeight: '600',
-  },
-  itens: {
-    flex: 1,
-    marginTop: 18,
-    marginHorizontal: 30,
-    marginBottom: 2.5,
-  },
-  item: {
-    flex: 1,
-    flexDirection: 'row',
-    height: 100,
-    width: 350,
-    borderWidth: 0.5,
-    borderRadius: 10,
-    borderColor: '#e2dcdc',
-    boxShadow: '0px 2px 4px rgba(59, 59, 59, 0.21)',
-    backgroundColor: '#ededed',
-    alignSelf: 'flex-start',
-  },
-  detalhes:{
-    flex: 1,
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-  },
-  titulo_item: {
-    fontSize: 15,
-    margin: 5,
-  },
-  text_item: {
-    fontSize: 12,
-    color: '#555',
-    marginBottom: 3,
-    marginLeft: 10,
-    width: 200,
-  },
-  aviso_item: {
-    fontSize: 12,
-    color: '#2e7d32',
-    marginLeft: 10,
-  },
-  //https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-shadow
-  imagem: {
-    height: 98.5,
-    width: 99,
-    alignSelf: 'center',
-    borderRadius: 8,
-  },
-  semImagem: {
-    backgroundColor: '#dcdcdc',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  dropdownOpcaoAtiva: { backgroundColor: '#efedff' },
+  dropdownOpcaoTexto: { fontSize: 15, color: '#333' },
+  dropdownOpcaoTextoAtivo: { color: '#6241ba', fontWeight: '600' },
   barra: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#ddd',
-    height: 60,
-    width: '100%',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff',
+    borderTopWidth: 1, borderTopColor: '#ddd', height: 60, width: '100%',
   },
-  barraItem: {
-    flex: 1,
-    height: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  barraMais: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#6241ba',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  vazio: {
-    marginTop: 40,
-    fontSize: 16,
-    color: '#555',
-    marginHorizontal: 30,
-    alignSelf: 'center',
-  },
+  barraItem: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center' },
+  barraMais: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#6241ba', alignItems: 'center', justifyContent: 'center' },
+  vazio: { marginTop: 40, fontSize: 16, color: '#555', textAlign: 'center' },
 });
 
 export default Inicial;

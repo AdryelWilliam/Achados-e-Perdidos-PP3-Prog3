@@ -35,51 +35,52 @@ const Cadastrar = () => {
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
         style={{ flex: 1, width: '100%', alignItems: "center" }}
-        behavior="padding"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <Text style={{ marginVertical: 30, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <Text style={{ marginVertical: 30, fontSize: 24, marginLeft: 20 }}>Cadastrar</Text>
 
-        <Text style={styles.text}>Nome</Text>
-        <TextInput
-          style={styles.input}
-          onChangeText={onChangeNome}
-          value={nome}
-          placeholder="Digite seu nome"
-        />
+          <Text style={styles.text}>Nome</Text>
+          <TextInput
+            style={styles.input}
+            onChangeText={onChangeNome}
+            value={nome}
+            placeholder="Digite seu nome"
+          />
 
-        <Text style={styles.text}>Email</Text>
-        <TextInput
-          style={styles.input}
-          onChangeText={onChangeEmail}
-          value={email}
-          placeholder="Digite seu email"
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
+          <Text style={styles.text}>Email</Text>
+          <TextInput
+            style={styles.input}
+            onChangeText={onChangeEmail}
+            value={email}
+            placeholder="Digite seu email"
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
 
-        <Text style={styles.text}>Senha</Text>
-        <TextInput
-          style={styles.input}
-          onChangeText={onChangeSenha}
-          value={senha}
-          placeholder="Digite sua senha (mín. 6 caracteres)"
-          secureTextEntry={true}
-        />
+          <Text style={styles.text}>Senha</Text>
+          <TextInput
+            style={styles.input}
+            onChangeText={onChangeSenha}
+            value={senha}
+            placeholder="Digite sua senha (mín. 6 caracteres)"
+            secureTextEntry={true}
+          />
 
-        {erro !== "" && <Text style={styles.erro}>{erro}</Text>}
+          {erro !== "" && <Text style={styles.erro}>{erro}</Text>}
 
-        <Pressable
-          style={styles.pressable}
-          onPress={cadastrar}
-          disabled={carregando}>
-          {carregando ? (
-            <ActivityIndicator color="#121212" />
-          ) : (
-            <Text style={{ color: '#121212' }}>Cadastrar</Text>
-          )}
-        </Pressable>
-      </ScrollView>
+          <Pressable
+            style={styles.pressable}
+            onPress={cadastrar}
+            disabled={carregando}>
+            {carregando ? (
+              <ActivityIndicator color="#121212" />
+            ) : (
+              <Text style={{ color: '#121212' }}>Cadastrar</Text>
+            )}
+          </Pressable>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

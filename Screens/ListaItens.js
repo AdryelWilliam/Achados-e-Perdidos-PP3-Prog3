@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, FlatList, Pressable, Image, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, FlatList, ActivityIndicator } from 'react-native';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
-import { rotuloStatus } from './utilitarios';
+import CartaoItem from './CartaoItem';
 
 const ListaItens = ({ route, navigation }) => {
     const tipo = route.params?.tipo; // 'meus' ou 'solicitados'
@@ -53,8 +52,10 @@ const ListaItens = ({ route, navigation }) => {
     return (
         <FlatList
             style={{ backgroundColor: '#ececec' }}
-            contentContainerStyle={{ padding: 20,}}
+            contentContainerStyle={{ padding: 16 }}
             data={itens}
+            numColumns={2}
+            columnWrapperStyle={{ gap: 12 }}
             keyExtractor={(item) => item.id}
             ListEmptyComponent={
                 <Text style={styles.vazio}>
@@ -64,76 +65,22 @@ const ListaItens = ({ route, navigation }) => {
                 </Text>
             }
             renderItem={({ item }) => (
-                <Pressable style={styles.card} onPress={() => navigation.navigate('Item', { item })}>
-                    {item.imagem ? (
-                        <Image source={{ uri: item.imagem }} style={styles.imagem} />
-                    ) : (
-                        <View style={[styles.imagem, styles.semImagem]}>
-                            <Ionicons name="image-outline" size={30} color="#aaa" />
-                        </View>
-                    )}
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.titulo_item}>{item.titulo}</Text>
-                        <Text style={styles.sub}>{item.local} - {item.data}</Text>
-                        {rotuloStatus(item) && (
-                            <Text style={styles.aviso}>
-                                {rotuloStatus(item)}{tipo === 'meus' ? ` - ${item.recuperacaoSolicitadaPor.nome}` : ''}
-                            </Text>
-                        )}
-                    </View>
-                </Pressable>
+                <CartaoItem
+                    item={item}
+                    mostrarSolicitante={tipo === 'meus'}
+                    onPress={() => navigation.navigate('Item', { item })}
+                />
             )}
         />
     );
 };
 
 const styles = StyleSheet.create({
-    card: {
-        flex: 1,
-        flexDirection: 'column',
-        height: 230,
-        width: 180,
-        borderWidth: 0.5,
-        borderRadius: 10,
-        borderColor: '#e2dcdc',
-        boxShadow: '0px 2px 4px rgba(59, 59, 59, 0.21)',
-        backgroundColor: '#ededed',
-        alignSelf: 'flex-start',
-        marginBottom: 15,
-        marginHorizontal: 10,
-    },
-    imagem: { 
-        height: 150,
-        width: 175,
-        alignSelf: 'center',
-        borderRadius: 8,
-    },
-    semImagem: { 
-        backgroundColor: '#dcdcdc', 
-        alignItems: 'center', 
-        justifyContent: 'center' 
-    },
-    titulo_item: {
-        fontSize: 15,
-        margin: 5,
-    },
-    sub: { 
-        fontSize: 12, 
+    vazio: {
+        marginTop: 40,
+        fontSize: 16,
         color: '#555',
-        marginBottom: 3,
-        marginLeft: 10,
-        width: 200,
-    },
-    aviso: { 
-        fontSize: 12, 
-        color: '#2e7d32', 
-        marginTop: 4 
-    },
-    vazio: { 
-        marginTop: 40, 
-        fontSize: 16, 
-        color: '#555', 
-        textAlign: 'center' 
+        textAlign: 'center',
     },
 });
 

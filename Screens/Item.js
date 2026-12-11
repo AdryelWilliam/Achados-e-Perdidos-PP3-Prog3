@@ -219,9 +219,11 @@ const Item = ({ route, navigation }) => {
         </>
       )}
 
-      {ehDono && aceito && !item.devolvido && (
-        <Pressable style={styles.botao} onPress={devolver}>
-          <Text style={styles.text_botao}>Marcar como devolvido</Text>
+      {ehDono && !item.devolvido && (
+        <Pressable style={[styles.botao, { width: 'auto', paddingHorizontal: 20 }]} onPress={devolver}>
+          <Text style={styles.text_botao}>
+            {aceito ? 'Marcar como devolvido' : 'Marcar como recuperado'}
+          </Text>
         </Pressable>
       )}
 

@@ -3,6 +3,9 @@ import * as ImageManipulator from 'expo-image-manipulator';
 
 const LIMITE_IMAGEM = 700000;
 
+export const normalizar = (t) =>
+  (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export const comLimite = (promessa, ms = 15000) =>
   Promise.race([
     promessa,
